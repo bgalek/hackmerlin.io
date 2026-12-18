@@ -10,9 +10,12 @@ server:
       cookie:
         max-age: 30d
 merlin:
-  azure:
-    key: key
-    url: https://hackmerlin-openai.openai.azure.com
+  openrouter:
+    key: ${OPENROUTER_API_KEY:key}
+    url: https://openrouter.ai/api/v1
+    models:
+      small: nvidia/nemotron-3.5-lightning:free
+      smart: nvidia/nemotron-3.5-super-vl:free
   passwords:
     - Scarlet
     - Stellar

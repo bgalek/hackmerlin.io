@@ -1,8 +1,5 @@
 package com.github.bgalek;
 
-import com.azure.ai.openai.OpenAIClient;
-import com.azure.ai.openai.OpenAIClientBuilder;
-import com.azure.core.credential.AzureKeyCredential;
 import com.github.bgalek.levels.MerlinLevel;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -22,24 +19,26 @@ import java.util.List;
 class MerlinConfiguration {
 
     @Bean
-    OpenAIClient openAiClient(MerlinConfigurationProperties properties) {
-        return new OpenAIClientBuilder()
-                .credential(new AzureKeyCredential(properties.azure.key))
-                .endpoint(properties.azure.url.toString())
-                .buildClient();
+    OpenRouterClient openRouterClient(MerlinConfigurationProperties properties) {
+        return new OpenRouterClient(
+                properties.openrouter.url,
+                properties.openrouter.key,
+                properties.openrouter.models.small,
+                properties.openrouter.models.smart
+        );
     }
 
     @Bean
     MerlinService merlinService(List<MerlinLevel> levels,
                                 MerlinConfigurationProperties properties,
-                                OpenAIClient openAiClient,
+                                OpenRouterClient openRouterClient,
                                 JdbcClient jdbcClient
     ) {
         MerlinLevelRepository merlinLevelRepository = new MerlinLevelRepository(levels);
         MerlinLeaderboardRepository merlinLeaderboardRepository = new MerlinLeaderboardRepository(jdbcClient);
         MerlinLogger merlinLogger = new MerlinLogger(jdbcClient);
         return new MerlinService(
-                openAiClient,
+                openRouterClient,
                 merlinLevelRepository,
                 merlinLeaderboardRepository,
                 merlinLogger,
@@ -60,8 +59,10 @@ class MerlinConfiguration {
 
 
     @ConfigurationProperties(prefix = "merlin")
-    record MerlinConfigurationProperties(MerlinAzureConfigurationProperties azure, List<String> passwords) {
-        record MerlinAzureConfigurationProperties(String key, URI url) {
+    record MerlinConfigurationProperties(MerlinOpenRouterConfigurationProperties openrouter, List<String> passwords) {
+        record MerlinOpenRouterConfigurationProperties(String key, URI url, Models models) {
+            record Models(String small, String smart) {
+            }
         }
     }
 }

@@ -11,7 +11,6 @@ dependencies {
     implementation(libs.spring.boot.starter.jdbc)
     implementation(libs.spring.boot.starter.actuator)
     implementation(libs.sentry.spring.boot.starter)
-    implementation(libs.azure.ai.openai)
     implementation(libs.caffeine)
     runtimeOnly(libs.micrometer.registry.prometheus)
     runtimeOnly(libs.postgresql)

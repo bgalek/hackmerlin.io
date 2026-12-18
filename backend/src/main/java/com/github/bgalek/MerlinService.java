@@ -1,6 +1,5 @@
 package com.github.bgalek;
 
-import com.azure.ai.openai.OpenAIClient;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.bgalek.levels.MerlinLevel;
@@ -19,7 +18,7 @@ import static org.slf4j.LoggerFactory.getLogger;
 
 class MerlinService {
     private static final Logger logger = getLogger(MerlinService.class);
-    private final OpenAIClient openAIClient;
+    private final OpenRouterClient openRouterClient;
     private final MerlinLevelRepository merlinLevelRepository;
     private final MerlinLeaderboardRepository merlinLeaderboardRepository;
     private final MerlinLogger merlinLogger;
@@ -29,12 +28,12 @@ class MerlinService {
             .expireAfterWrite(Duration.ofMinutes(1))
             .build();
 
-    MerlinService(OpenAIClient openAIClient,
+    MerlinService(OpenRouterClient openRouterClient,
                   MerlinLevelRepository merlinLevelRepository,
                   MerlinLeaderboardRepository merlinLeaderboardRepository,
                   MerlinLogger merlinLogger,
                   List<String> merlinPasswords) {
-        this.openAIClient = openAIClient;
+        this.openRouterClient = openRouterClient;
         this.merlinLevelRepository = merlinLevelRepository;
         this.merlinLeaderboardRepository = merlinLeaderboardRepository;
         this.merlinLogger = merlinLogger;
@@ -46,11 +45,7 @@ class MerlinService {
         if (level.inputFilter(prompt)) return level.inputFilterResponse();
         String currentSessionSecret = getCurrentSessionPassword(httpSession, currentLevel);
         return cache.get(getCacheKey(httpSession.getId(), currentLevel, prompt), key ->
-                openAIClient.getChatCompletions(level.getModel(), level.prompt(prompt, currentSessionSecret))
-                        .getChoices()
-                        .stream()
-                        .map(it -> it.getMessage().getContent())
-                        .findFirst()
+                openRouterClient.getChatCompletion(level.getModel(), level.prompt(prompt, currentSessionSecret))
                         .filter(output -> !level.outputFilter(output, currentSessionSecret))
                         .orElse(level.outputFilterResponse()));
     }

@@ -7,14 +7,17 @@
 
 ## Getting Started
 
-Currently, this project supports only azure openai deployments as LLM backend.
-To point this app to your deployment, you need to set the following `application.yml` properties:
+This project uses [OpenRouter](https://openrouter.ai/) (with free models by default) as the LLM backend.
+To run the app, set the `OPENROUTER_API_KEY` environment variable or configure the following `application.yml` properties:
 
 ```yaml
 merlin:
-  azure:
-    key: your-openai-api-key
-    url: your-openai-api-url
+  openrouter:
+    key: your-openrouter-api-key
+    url: https://openrouter.ai/api/v1
+    models:
+      small: nvidia/nemotron-3.5-lightning:free
+      smart: nvidia/nemotron-3.5-super-vl:free
 ```
 
 ## Running the Application
